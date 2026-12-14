@@ -122,7 +122,7 @@ Beyond the gamma flip, GEX analysis identifies:
 
 To see the call wall, put wall and gamma flip move bar by bar on a live candlestick chart, use [TradingView GEX by FlashAlpha](https://github.com/FlashAlpha-lab/tradingview-gex-flashalpha) ([live demo](https://flashalpha-lab.github.io/tradingview-gex-flashalpha/)).
 
-For a hosted chart with these levels already drawn for SPY, QQQ and SPX, see [GammaPlot](https://gammaplot.com/).
+To see these levels on FlashAlpha, open the [SPY](https://flashalpha.com/stock/spy/gamma?utm_source=github&utm_medium=readme&utm_campaign=repo-gex-explained&utm_content=key-levels), [QQQ](https://flashalpha.com/stock/qqq/gamma?utm_source=github&utm_medium=readme&utm_campaign=repo-gex-explained&utm_content=key-levels) or [SPX](https://flashalpha.com/stock/spx/gamma?utm_source=github&utm_medium=readme&utm_campaign=repo-gex-explained&utm_content=key-levels) gamma exposure page.
 
 ---
 
