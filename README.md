@@ -197,12 +197,21 @@ pip install flashalpha
 ```
 
 ```python
-import flashalpha as fa
+import os
+from flashalpha import FlashAlpha
 
-gex    = fa.gex("SPY")           # full GEX profile by strike
-levels = fa.gex_levels("SPY")    # gamma_flip, call_wall, put_wall
+fa = FlashAlpha(os.environ["FLASHALPHA_API_KEY"])
 
-print(levels)
+# Key levels for a stock. Works on a Free API key.
+levels = fa.exposure_levels("AAPL")["levels"]
+print(levels["call_wall"], levels["put_wall"])
+
+# Use gamma_flip as a level only when its status is "available".
+if levels["gamma_flip_status"] == "available":
+    print(levels["gamma_flip"])
+
+# GEX by strike for the full SPY chain. Needs a Growth key.
+gex = fa.gex("SPY")
 ```
 
 The API is at `https://lab.flashalpha.com`. Auth via `X-Api-Key` header. See [code/compare_with_api.py](code/compare_with_api.py) for a raw-requests example.

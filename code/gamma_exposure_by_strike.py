@@ -34,10 +34,11 @@ def main() -> None:
     print(f"\nSymbol           : {data['symbol']}")
     print(f"Underlying price : ${data.get('underlying_price', 'N/A')}")
     print(f"Net GEX          : ${data['net_gex']:,.0f}")
-    if data.get("gamma_flip") is not None:
+    # The flip is a verified level only when its status is "available".
+    if data.get("gamma_flip_status") == "available":
         print(f"Gamma flip       : {data['gamma_flip']:.2f}")
     else:
-        print("Gamma flip       : not in current strike range")
+        print("Gamma flip       : no verified level right now")
     print(f"Regime           : {data.get('net_gex_label', 'N/A')}")
 
     # Per-strike breakdown

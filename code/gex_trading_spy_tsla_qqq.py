@@ -47,7 +47,8 @@ def print_gex_summary(symbol: str, fa: FlashAlpha) -> None:
 
     net_gex    = data.get("net_gex", 0)
     regime     = data.get("net_gex_label", "unknown")
-    gamma_flip = data.get("gamma_flip")
+    # The flip is a verified level only when its status is "available".
+    gamma_flip = data.get("gamma_flip") if data.get("gamma_flip_status") == "available" else None
     spot       = data.get("underlying_price")
 
     print(f"\n  Net GEX  : ${net_gex:>15,.0f}")
@@ -68,7 +69,7 @@ def print_levels(symbol: str, fa: FlashAlpha) -> None:
         print(f"  Levels error: {exc}")
         return
 
-    gamma_flip = levels.get("gamma_flip")
+    gamma_flip = levels.get("gamma_flip") if levels.get("gamma_flip_status") == "available" else None
     call_wall  = levels.get("call_wall")
     put_wall   = levels.get("put_wall")
     max_pain   = levels.get("max_pain")
