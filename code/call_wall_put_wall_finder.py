@@ -47,7 +47,9 @@ def main() -> None:
                 "symbol":      symbol,
                 "call_wall":   levels.get("call_wall"),
                 "put_wall":    levels.get("put_wall"),
-                "gamma_flip":  levels.get("gamma_flip"),
+                # A verified level only when the status is "available".
+                "gamma_flip":  levels.get("gamma_flip")
+                if levels.get("gamma_flip_status") == "available" else None,
                 "max_pain":    levels.get("max_pain"),
             })
         except FlashAlphaError as exc:

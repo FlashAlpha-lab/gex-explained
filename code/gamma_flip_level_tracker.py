@@ -51,7 +51,9 @@ def main() -> None:
     data   = fa.exposure_levels(symbol)
     levels = data.get("levels", {})
 
-    gamma_flip   = levels.get("gamma_flip")
+    # The flip is a verified level only when its status is "available".
+    verified     = levels.get("gamma_flip_status") == "available"
+    gamma_flip   = levels.get("gamma_flip") if verified else None
     call_wall    = levels.get("call_wall")
     put_wall     = levels.get("put_wall")
     max_pain     = levels.get("max_pain")
@@ -87,7 +89,7 @@ def main() -> None:
         print("    as price falls. This amplifies moves. Expect momentum, trending")
         print("    behavior, and potentially rapid volatility expansion.")
     else:
-        print("  Gamma flip not found in the current strike range.")
+        print("  No verified gamma flip for this chain right now.")
         print("  This typically means net GEX is strongly positive or negative")
         print("  across all observable strikes.")
 

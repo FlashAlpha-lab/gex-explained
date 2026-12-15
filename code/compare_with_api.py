@@ -1,8 +1,8 @@
 """
 compare_with_api.py
 
-Compares the manually computed GEX (from the sample CSV) against live GEX
-data returned by the FlashAlpha API.
+Compares the manually computed GEX levels (from the sample CSV) against the
+live key levels returned by the FlashAlpha API.
 
 This script uses the `requests` library directly — no SDK dependency —
 so it works as a standalone integration test and as a reference for how to
@@ -12,6 +12,8 @@ Usage:
     export FLASHALPHA_API_KEY=your_key_here
     python code/compare_with_api.py
 
+SPY is an ETF, so the key needs the Basic plan or higher.
+
 The API key is read from the environment variable FLASHALPHA_API_KEY.
 Never hard-code an API key in source code.
 
@@ -19,8 +21,8 @@ API reference:
     Base URL  : https://lab.flashalpha.com
     Auth      : X-Api-Key: <your_key>
     Endpoints used:
-        GET /gex/{ticker}           -> full GEX profile by strike
-        GET /gex/{ticker}/levels    -> gamma_flip, call_wall, put_wall
+        GET /v1/exposure/levels/{ticker}  -> gamma_flip, call_wall, put_wall
+        GET /v1/exposure/gex/{ticker}     -> GEX by strike, full chain (Growth plan)
 """
 
 import os
@@ -48,7 +50,7 @@ def get_api_key() -> str:
 
 def fetch_api_gex(ticker: str, api_key: str) -> dict:
     """Fetch GEX profile by strike from the FlashAlpha API."""
-    url = f"{FLASHALPHA_BASE}/gex/{ticker}"
+    url = f"{FLASHALPHA_BASE}/v1/exposure/gex/{ticker}"
     headers = {"X-Api-Key": api_key}
     resp = requests.get(url, headers=headers, timeout=15)
     resp.raise_for_status()
@@ -56,12 +58,19 @@ def fetch_api_gex(ticker: str, api_key: str) -> dict:
 
 
 def fetch_api_levels(ticker: str, api_key: str) -> dict:
-    """Fetch key GEX levels (gamma_flip, call_wall, put_wall) from the API."""
-    url = f"{FLASHALPHA_BASE}/gex/{ticker}/levels"
+    """Fetch key GEX levels (gamma_flip, call_wall, put_wall) from the API.
+
+    The gamma flip is a verified level only when gamma_flip_status is
+    "available", so any other status returns it as None.
+    """
+    url = f"{FLASHALPHA_BASE}/v1/exposure/levels/{ticker}"
     headers = {"X-Api-Key": api_key}
     resp = requests.get(url, headers=headers, timeout=15)
     resp.raise_for_status()
-    return resp.json()
+    levels = resp.json()["levels"]
+    if levels.get("gamma_flip_status") != "available":
+        levels["gamma_flip"] = None
+    return levels
 
 
 def compare_levels(manual: dict, api_levels: dict) -> None:

@@ -13,6 +13,7 @@ import sys
 from unittest.mock import MagicMock, patch, PropertyMock
 
 import pytest
+import responses
 
 # ---------------------------------------------------------------------------
 # Helpers to build mock API responses matching FlashAlpha schema
@@ -466,3 +467,39 @@ class TestErrorHandling:
             result = fa.gex("SPY")
         assert result["symbol"] == "SPY"
         assert result["net_gex"] == gex_data["net_gex"]
+
+
+# ---------------------------------------------------------------------------
+# 10. compare_with_api.py request paths and gamma flip status
+# ---------------------------------------------------------------------------
+
+class TestCompareWithApi:
+    """The raw-requests example must call real routes and honour the status."""
+
+    BASE = "https://lab.flashalpha.com"
+
+    @staticmethod
+    def _module():
+        code_dir = os.path.join(os.path.dirname(__file__), "..", "code")
+        sys.path.insert(0, code_dir)
+        try:
+            import compare_with_api
+        finally:
+            sys.path.remove(code_dir)
+        return compare_with_api
+
+    @pytest.mark.parametrize("status, expected", [("available", 100.0), ("sensitive_root", None)])
+    @responses.activate
+    def test_levels_route_and_status(self, status, expected):
+        responses.get(
+            f"{self.BASE}/v1/exposure/levels/SPY",
+            json={"levels": {"gamma_flip": 100.0, "gamma_flip_status": status, "call_wall": 110.0, "put_wall": 90.0}},
+        )
+        levels = self._module().fetch_api_levels("SPY", "test-key")
+        assert levels["gamma_flip"] == expected
+        assert (levels["call_wall"], levels["put_wall"]) == (110.0, 90.0)
+
+    @responses.activate
+    def test_gex_route(self):
+        responses.get(f"{self.BASE}/v1/exposure/gex/SPY", json={"strikes": []})
+        assert self._module().fetch_api_gex("SPY", "test-key") == {"strikes": []}
