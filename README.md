@@ -250,5 +250,5 @@ These endpoints are on the **Growth+** tier. See [flashalpha.com/for-quant-teams
 ## Beyond the basics
 
 This repo computes the math from scratch and against the live API. Production
-workloads (full-universe coverage, point-in-time history, aggregate vanna/charm)
+workloads (full-universe coverage, the full point-in-time archive, aggregate vanna/charm)
 run on the **Alpha tier**: [flashalpha.com/for-quant-teams](https://flashalpha.com/for-quant-teams?utm_source=github&utm_medium=readme&utm_campaign=repo-gex-explained)
